@@ -44,14 +44,21 @@ class AudioMonitor(
     }
 
     private fun evaluate(configs: List<AudioPlaybackConfiguration>) {
+        emitTransition(classifyPlayback(configs))
+    }
+
+    fun stillPlaying(category: Category): Boolean = runCatching {
+        currentCategory == category && classifyPlayback(audioManager.activePlaybackConfigurations) == category
+    }.getOrDefault(false)
+
+    private fun classifyPlayback(configs: List<AudioPlaybackConfiguration>): Category? {
         val callCategory = if (callMonitor.isInCall()) Category.CALL else null
         val playbackCategory = configs
             .mapNotNull { classify(it.audioAttributes) }
             .minByOrNull { it.priority }
             ?.category
 
-        val next = callCategory ?: playbackCategory
-        emitTransition(next)
+        return callCategory ?: playbackCategory
     }
 
     /** Ordered classification so the highest-priority concurrent stream wins. */

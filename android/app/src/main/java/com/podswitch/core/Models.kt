@@ -6,12 +6,13 @@ enum class Mode { STEAL, ASK }
 /** Audio category that can trigger a switch. */
 enum class Category { MEDIA, CALL, NOTIFICATION }
 
-/** User configuration; targetDeviceId is the paired Bluetooth address, null if unconfigured. */
+/** User configuration; targetDeviceId is an installation-specific token for the paired device, null if unconfigured. */
 data class Config(
     val enabled: Boolean,
     val mode: Mode,
     val enabledCategories: Set<Category>,
     val targetDeviceId: String?,
+    val checkPresence: Boolean = true,
 )
 
 /** Status sampled from the platform at the moment a decision is made. */

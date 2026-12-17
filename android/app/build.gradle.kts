@@ -18,13 +18,14 @@ val keystoreProperties = Properties().apply {
 android {
     namespace = "com.podswitch"
     compileSdk = 35
+    buildToolsVersion = "35.0.0"
 
     defaultConfig {
-        applicationId = "com.podswitch"
-        minSdk = 26
+        applicationId = "com.podswitch.blefork"
+        minSdk = 31
         targetSdk = 35
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "0.1.0-ble.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -42,8 +43,6 @@ android {
 
     buildTypes {
         release {
-            // Kept off for 0.1.0 so the shipped build behaves exactly like the tested one.
-            // Enable (with verified keep-rules) once validated on a real device.
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -86,4 +85,14 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+}
+
+// JVM launcher smoke tests, kept out of the APK.
+android.testOptions.unitTests {
+    isIncludeAndroidResources = true
+    all {
+        it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+        it.systemProperty("user.home", System.getProperty("user.home"))
+    }
 }

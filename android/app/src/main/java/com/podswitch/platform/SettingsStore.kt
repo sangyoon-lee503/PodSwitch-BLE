@@ -33,6 +33,10 @@ class AndroidSettingsStore(
         context.dataStore.edit { it[KEY_ENABLED] = enabled }
     }
 
+    suspend fun setPresenceCheck(value: Boolean) {
+        context.dataStore.edit { it[KEY_CHECK] = value }
+    }
+
     suspend fun setMode(mode: Mode) {
         context.dataStore.edit { it[KEY_MODE] = mode.name }
     }
@@ -41,21 +45,9 @@ class AndroidSettingsStore(
         context.dataStore.edit { it[categoryKey(category)] = enabled }
     }
 
-    suspend fun setTarget(address: String?, name: String?) {
-        context.dataStore.edit { prefs ->
-            if (address == null) {
-                prefs.remove(KEY_TARGET_ADDRESS)
-                prefs.remove(KEY_TARGET_NAME)
-            } else {
-                prefs[KEY_TARGET_ADDRESS] = address
-                prefs[KEY_TARGET_NAME] = name ?: address
-            }
-        }
+    suspend fun setTarget(token: String) {
+        context.dataStore.edit { it[KEY_TARGET_TOKEN] = token }
     }
-
-    /** Persisted display name of the target device, or null if unconfigured. */
-    val targetNameFlow: Flow<String?> =
-        context.dataStore.data.map { it[KEY_TARGET_NAME] }
 
     private fun Preferences.toConfig(): Config {
         val categories = buildSet {
@@ -65,10 +57,11 @@ class AndroidSettingsStore(
         }
         val mode = this[KEY_MODE]?.let { runCatching { Mode.valueOf(it) }.getOrNull() } ?: Mode.ASK
         return Config(
+            checkPresence = this[KEY_CHECK] ?: true,
             enabled = this[KEY_ENABLED] ?: false,
             mode = mode,
             enabledCategories = categories,
-            targetDeviceId = this[KEY_TARGET_ADDRESS],
+            targetDeviceId = this[KEY_TARGET_TOKEN],
         )
     }
 
@@ -79,12 +72,13 @@ class AndroidSettingsStore(
     }
 
     private companion object {
+        val KEY_CHECK = booleanPreferencesKey("check_presence")
         val KEY_ENABLED = booleanPreferencesKey("enabled")
         val KEY_MODE = stringPreferencesKey("mode")
         val KEY_CAT_MEDIA = booleanPreferencesKey("cat_media")
         val KEY_CAT_CALL = booleanPreferencesKey("cat_call")
         val KEY_CAT_NOTIFICATION = booleanPreferencesKey("cat_notification")
-        val KEY_TARGET_ADDRESS = stringPreferencesKey("target_address")
-        val KEY_TARGET_NAME = stringPreferencesKey("target_name")
+        val KEY_TARGET_TOKEN = stringPreferencesKey("target_token")
+
     }
 }

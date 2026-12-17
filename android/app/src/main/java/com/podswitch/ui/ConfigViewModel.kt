@@ -24,11 +24,11 @@ data class ConfigUiState(
         enabledCategories = setOf(Category.MEDIA),
         targetDeviceId = null,
     ),
-    val targetName: String? = null,
+
     val bondedDevices: List<AndroidBluetoothConnector.BondedDevice> = emptyList(),
 )
 
-/** Backs [ConfigScreen]: exposes config/devices/target name and mutates settings. */
+/** Backs [ConfigScreen]: exposes config/devices/presence preference and mutates settings. */
 class ConfigViewModel(app: Application) : AndroidViewModel(app) {
 
     private val settings = AndroidSettingsStore(app)
@@ -43,11 +43,7 @@ class ConfigViewModel(app: Application) : AndroidViewModel(app) {
                 _uiState.value = _uiState.value.copy(config = config)
             }
         }
-        viewModelScope.launch {
-            settings.targetNameFlow.collect { name ->
-                _uiState.value = _uiState.value.copy(targetName = name)
-            }
-        }
+
     }
 
     /** Refresh the bonded-device list (call after BLUETOOTH_CONNECT is granted). */
@@ -62,6 +58,10 @@ class ConfigViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun setPresenceCheck(value: Boolean) {
+        viewModelScope.launch { settings.setPresenceCheck(value) }
+    }
+
     fun setMode(mode: Mode) {
         viewModelScope.launch { settings.setMode(mode) }
     }
@@ -71,7 +71,7 @@ class ConfigViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun selectDevice(device: AndroidBluetoothConnector.BondedDevice) {
-        viewModelScope.launch { settings.setTarget(device.address, device.name) }
+        viewModelScope.launch { settings.setTarget(device.token) }
     }
 
     private fun startService() {

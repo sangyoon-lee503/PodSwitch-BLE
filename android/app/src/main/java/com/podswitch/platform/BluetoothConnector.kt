@@ -57,14 +57,14 @@ class AndroidBluetoothConnector(
     }
 
     /** A bonded audio device candidate for the UI picker. */
-    data class BondedDevice(val address: String, val name: String)
+    data class BondedDevice(val address: String, val name: String, val token: String)
 
     /** List bonded devices (name + address) for the configuration UI. Empty if no permission. */
     fun bondedDevices(): List<BondedDevice> {
         if (!hasConnectPermission()) return emptyList()
         return try {
             adapter?.bondedDevices.orEmpty().map {
-                BondedDevice(address = it.address, name = it.name ?: it.address)
+                BondedDevice(address = it.address, name = it.name ?: it.address, token = TargetToken.of(it.address))
             }
         } catch (_: Throwable) {
             emptyList()
@@ -89,6 +89,16 @@ class AndroidBluetoothConnector(
         } catch (_: Throwable) {
             false
         }
+    }
+
+    override fun connectOnce(targetDeviceId: String, valid: () -> Boolean): Boolean {
+        val proxy = a2dpProxy ?: return false
+        return runCatching {
+            val device = findBondedDevice(targetDeviceId) ?: return false
+            if (proxy.getConnectionState(device) != BluetoothProfile.STATE_DISCONNECTED || !valid()) return false
+            Diagnostics.record(com.podswitch.core.Trace.REQUEST)
+            invokeHiddenConnect(proxy, device)
+        }.getOrDefault(false)
     }
 
     override fun connect(targetDeviceId: String) {
@@ -145,9 +155,9 @@ class AndroidBluetoothConnector(
     }
 
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    private fun findBondedDevice(targetDeviceId: String): BluetoothDevice? {
+    internal fun findBondedDevice(targetDeviceId: String): BluetoothDevice? {
         val bonded = adapter?.bondedDevices ?: return null
-        return bonded.firstOrNull { it.address.equals(targetDeviceId, ignoreCase = true) }
+        return bonded.firstOrNull { TargetToken.of(it.address) == targetDeviceId }
     }
 
     /** True when BLUETOOTH_CONNECT is held; only a runtime concern on Android 12+ (S). */

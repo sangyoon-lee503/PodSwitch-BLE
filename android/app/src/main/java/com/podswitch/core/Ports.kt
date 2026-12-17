@@ -21,6 +21,8 @@ interface BluetoothConnector {
 
     /** Make the target the active output. Fire-and-forget with internal verify/retry. */
     fun connect(targetDeviceId: String)
+    /** No retries. Recheck at the point of calling the platform. */
+    fun connectOnce(targetDeviceId: String, valid: () -> Boolean): Boolean
 }
 
 /** Presents notifications: the ASK prompt. */

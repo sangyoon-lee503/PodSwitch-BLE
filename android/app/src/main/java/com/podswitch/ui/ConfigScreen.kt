@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,6 +28,9 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import com.podswitch.platform.Diagnostics
+import com.podswitch.platform.ProbeState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import com.podswitch.R
 import com.podswitch.core.Category
 import com.podswitch.core.Mode
+import com.podswitch.core.Trace
 import com.podswitch.platform.AndroidBluetoothConnector
 
 private val ScreenPadding = 20.dp
@@ -48,8 +53,11 @@ private val CardCorner = 20.dp
 @Composable
 fun ConfigScreen(
     state: ConfigUiState,
+    probeState: ProbeState,
+    onProbe: () -> Unit,
     onEnabledChange: (Boolean) -> Unit,
     onModeChange: (Mode) -> Unit,
+    onPresenceChange: (Boolean) -> Unit,
     onCategoryChange: (Category, Boolean) -> Unit,
     onDeviceSelect: (AndroidBluetoothConnector.BondedDevice) -> Unit,
     onOpenBatterySettings: () -> Unit,
@@ -76,6 +84,20 @@ fun ConfigScreen(
                 onModeChange = onModeChange,
             )
 
+            if (state.config.mode == Mode.STEAL) {
+                SectionCard(title = stringResource(R.string.automatic)) {
+                    TriggerRow(
+                        label = stringResource(R.string.check_presence),
+                        checked = state.config.checkPresence,
+                        onCheckedChange = onPresenceChange,
+                    )
+                    Text(
+                        stringResource(if (state.config.checkPresence) R.string.check_hint else R.string.direct_hint),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+
             TriggersCard(
                 enabledCategories = state.config.enabledCategories,
                 onCategoryChange = onCategoryChange,
@@ -87,7 +109,20 @@ fun ConfigScreen(
                 onDeviceSelect = onDeviceSelect,
             )
 
+            SectionCard(title = stringResource(R.string.diagnostics)) {
+                FilledTonalButton(
+                    onClick = onProbe,
+                    enabled = !probeState.busy,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(R.string.probe_action)) }
+                Text(probeState.message, style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.recent), style = MaterialTheme.typography.titleSmall)
+                val log = Diagnostics.events.collectAsState().value
+                if (log.isEmpty()) Text(stringResource(R.string.idle))
+                log.forEach { Text(stringResource(it.label), style = MaterialTheme.typography.bodySmall) }
+            }
             BatteryTipCard(onOpenBatterySettings = onOpenBatterySettings)
+            Text(stringResource(R.string.credit), style = MaterialTheme.typography.bodySmall)
 
             Spacer(modifier = Modifier.height(8.dp))
         }
@@ -107,11 +142,11 @@ private fun HeaderBand(enabled: Boolean, onEnabledChange: (Boolean) -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     text = stringResource(R.string.app_name),
                     color = Color.White,
-                    fontSize = 30.sp,
+                    fontSize = 21.sp,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.headlineLarge,
                 )
@@ -209,7 +244,7 @@ private fun ModeChoiceCard(
     }
     Card(
         modifier = modifier
-            .height(100.dp)
+            .heightIn(min = 100.dp)
             .selectable(selected = selected, onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = container),
@@ -217,7 +252,7 @@ private fun ModeChoiceCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(100.dp)
+                .heightIn(min = 100.dp)
                 .padding(16.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -288,6 +323,7 @@ private fun TriggerRow(label: String, checked: Boolean, onCheckedChange: (Boolea
     ) {
         Text(
             text = label,
+            modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
         )
@@ -313,7 +349,7 @@ private fun DeviceCard(
                 devices.forEach { device ->
                     DeviceRow(
                         device = device,
-                        selected = device.address == selectedAddress,
+                        selected = device.token == selectedAddress,
                         onClick = { onDeviceSelect(device) },
                     )
                 }
@@ -368,11 +404,6 @@ private fun DeviceRow(
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Text(
-                    text = device.address,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
             if (selected) {
                 Icon(
@@ -422,3 +453,22 @@ private fun BatteryTipCard(onOpenBatterySettings: () -> Unit) {
         }
     }
 }
+
+
+private val Trace.label: Int
+    get() = when (this) {
+        Trace.START -> R.string.trace_start
+        Trace.HIT -> R.string.trace_hit
+        Trace.TIMEOUT -> R.string.trace_timeout
+        Trace.DENIED -> R.string.trace_denied
+        Trace.ERROR -> R.string.trace_error
+        Trace.CANCEL -> R.string.trace_cancel
+        Trace.STALE -> R.string.trace_stale
+        Trace.INVALID -> R.string.trace_invalid
+        Trace.REQUEST -> R.string.trace_request
+        Trace.ACCEPTED -> R.string.trace_accepted
+        Trace.SKIP -> R.string.trace_skip
+        Trace.DUPLICATE -> R.string.trace_duplicate
+        Trace.ASK -> R.string.trace_ask
+        Trace.DIRECT -> R.string.trace_direct
+    }

@@ -1,24 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">PodSwitch</string>
-
-    <!-- Notification channels -->
-    <string name="channel_service_name">PodSwitch running</string>
-    <string name="channel_service_desc">Ongoing notification while PodSwitch watches audio output.</string>
-    <string name="channel_ask_name">Switch prompts</string>
-    <string name="channel_ask_desc">Asks whether to move audio to your headphones.</string>
-
-    <!-- Ongoing notification -->
-    <string name="ongoing_title">PodSwitch active</string>
-    <string name="ongoing_text">Watching for audio to move to the target Bluetooth device.</string>
-
-    <!-- Ask notification -->
-    <string name="ask_title">Move audio here?</string>
-    <string name="ask_text">Audio started playing. Connect the target device now?</string>
+    <string name="app_name">PodSwitch BLE</string>
+    <string name="channel_service_name">Playback monitoring</string>
+    <string name="channel_service_desc">Shown while PodSwitch BLE watches for new audio.</string>
+    <string name="channel_ask_name">Switch requests</string>
+    <string name="channel_ask_desc">Choose whether to connect your paired device.</string>
+    <string name="ongoing_title">PodSwitch BLE is active</string>
+    <string name="ongoing_text">Watching for playback on this phone.</string>
+    <string name="ask_title">Move audio to this phone?</string>
+    <string name="ask_text">Playback started. Connect the selected device?</string>
     <string name="ask_action_connect">Connect</string>
-
-    <!-- UI -->
-    <string name="ui_master_enable">Enable PodSwitch</string>
+    <string name="ui_master_enable">Enable switching</string>
     <string name="ui_mode_header">When audio starts</string>
     <string name="ui_mode_steal">Switch automatically</string>
     <string name="ui_mode_ask">Ask me first</string>
@@ -27,12 +19,52 @@
     <string name="ui_category_call">Calls</string>
     <string name="ui_category_notification">Notifications</string>
     <string name="ui_device_header">Target device</string>
-    <string name="ui_device_none">No paired Bluetooth audio devices found. Pair one first.</string>
-    <string name="ui_battery_hint">Tip: exempt PodSwitch from battery optimization so it keeps running in the background.</string>
+    <string name="ui_device_none">Pair a Bluetooth device and grant Nearby devices access.</string>
+    <string name="ui_battery_hint">If monitoring stops, check background battery usage.</string>
     <string name="ui_battery_button">Battery settings</string>
-
-    <!-- Quick Settings tile -->
-    <string name="qs_tile_label">PodSwitch</string>
-    <string name="qs_mode_steal">Steal · auto-switch</string>
+    <string name="qs_tile_label">PodSwitch BLE</string>
+    <string name="qs_mode_steal">Automatic</string>
     <string name="qs_mode_ask">Ask first</string>
+    <string name="automatic">Automatic switching</string>
+    <string name="check_presence">Check BLE signal first</string>
+    <string name="check_hint">Request a connection once if the paired address appears within 1.8 seconds. Some headphones do not advertise while in use.</string>
+    <string name="direct_hint">Connect immediately without scanning. This can trigger prompts when the headphones are in the case.</string>
+    <string name="diagnostics">Diagnostics</string>
+    <string name="probe_action">Check BLE signal</string>
+    <string name="recent">Recent events · newest first</string>
+    <string name="idle">Waiting for playback</string>
+    <string name="credit">Independent Android fork of PodSwitch by Felip6499 · MIT license</string>
+    <string name="probe_ready">Works with switching off. The check never requests a connection.</string>
+    <string name="probe_reset">Check the signal of the selected device.</string>
+    <string name="probe_target">Select a paired device first.</string>
+    <string name="probe_off">Scan unavailable. Check Bluetooth.</string>
+    <string name="probe_empty">No new BLE signals in 7 seconds</string>
+    <string name="probe_other">%1$d new reports, no matching address or name (%2$d extended)</string>
+    <string name="probe_code">Scan failed · code %1$d</string>
+    <string name="probe_both">Address and name match</string>
+    <string name="probe_address">Address match</string>
+    <string name="probe_name">Exact name only</string>
+    <string name="probe_early">under 1.8 s</string>
+    <string name="probe_late">1.8 s or later</string>
+    <string name="probe_legacy">Legacy</string>
+    <string name="probe_extended">Extended</string>
+    <string name="probe_result">%1$s · %2$s · first seen at %3$s s (%4$s)</string>
+    <string name="probe_progress">Checking for up to 7 seconds. Stay on this screen.</string>
+    <string name="probe_cancel">Check cancelled on leaving this screen.</string>
+    <string name="probe_denied">Nearby devices permission is required.</string>
+    <string name="probe_error">Scan error. Check Bluetooth.</string>
+    <string name="trace_start">Scanning for up to 1.8 s</string>
+    <string name="trace_hit">Paired address seen</string>
+    <string name="trace_timeout">Timed out without a matching address</string>
+    <string name="trace_denied">Nearby devices permission missing</string>
+    <string name="trace_error">Scan unavailable or failed</string>
+    <string name="trace_cancel">Scan cancelled</string>
+    <string name="trace_stale">Ignored stale report</string>
+    <string name="trace_invalid">Conditions changed · skipped</string>
+    <string name="trace_request">One automatic connection request</string>
+    <string name="trace_accepted">Request accepted · audio route unconfirmed</string>
+    <string name="trace_skip">Skipped or declined by Android</string>
+    <string name="trace_duplicate">Duplicate start ignored</string>
+    <string name="trace_ask">Asked before switching</string>
+    <string name="trace_direct">Immediate mode · scan skipped</string>
 </resources>

@@ -8,6 +8,9 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
+import com.podswitch.core.Presence
+import com.podswitch.platform.BleScanner
+import com.podswitch.platform.Diagnostics
 import com.podswitch.core.Coordinator
 import com.podswitch.core.SwitchEvent
 import com.podswitch.platform.AndroidBluetoothConnector
@@ -34,8 +37,9 @@ class SwitchService : LifecycleService() {
         connector = AndroidBluetoothConnector(applicationContext)
         notifier = AndroidNotificationPresenter(applicationContext)
         val settings = AndroidSettingsStore(applicationContext)
-        coordinator = Coordinator(settings, connector, notifier)
         audioMonitor = AudioMonitor(applicationContext, CallMonitor(applicationContext))
+        coordinator = Coordinator(settings, connector, notifier,
+            Presence(BleScanner(applicationContext, connector), Diagnostics::record), audioMonitor::stillPlaying)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -97,6 +101,7 @@ class SwitchService : LifecycleService() {
 
     override fun onDestroy() {
         if (started) {
+            coordinator.stop()
             audioMonitor.stop()
             connector.releaseProxy()
             started = false
