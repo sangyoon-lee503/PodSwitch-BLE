@@ -44,3 +44,15 @@ keystore.properties
 [Oo]bj/
 *.user
 
+
+# Local signing and developer files
+**/local.properties
+**/keystore.properties
+*.p12
+*.pem
+*.key
+*.apks
+.env
+.env.*
+.idea/
+captures/
